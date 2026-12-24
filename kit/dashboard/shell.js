@@ -31,8 +31,12 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon',
 };
-const PAGE_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
-  "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+/** Who may show this page in a frame: the Workspace on this same computer, by the way in it was opened by. `host` is one
+ *  the server already answers to: this computer itself, or its own name on the private link. Nobody else ever. */
+const framers = (host) => (/^(localhost|127\.0\.0\.1)$/.test(host) ? 'http://localhost:*' : `https://${host}`);
+const hostOf = (req) => String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+const pageCsp = (req) => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+  "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors " + framers(hostOf(req));
 const SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; sandbox";
 
 function send(res, status, body, headers) {
@@ -220,7 +224,7 @@ function createShell(opts) {
     const html = fs.readFileSync(file, 'utf8');
     const meta = `<meta name="kit-token" content="${token}">`;
     const page = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${meta}\n</head>`) : `${meta}\n${html}`;
-    send(res, 200, page, { 'Content-Type': TYPES['.html'], 'Content-Security-Policy': PAGE_CSP });
+    send(res, 200, page, { 'Content-Type': TYPES['.html'], 'Content-Security-Policy': pageCsp(res.req) });
   }
 
   function serveFile(res, file) {
@@ -250,7 +254,7 @@ function createShell(opts) {
       if (index) return servePage(res, index);
       const m = manifest();
       return send(res, 200, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${String(m.name || key).replace(/[<>&"]/g, '')}</title></head><body><p>My page is not here yet.</p></body></html>`,
-        { 'Content-Type': TYPES['.html'], 'Content-Security-Policy': PAGE_CSP });
+        { 'Content-Type': TYPES['.html'], 'Content-Security-Policy': pageCsp(res.req) });
     }
     if (url.pathname === '/art.svg' || url.pathname === '/mark.svg') {
       const f = within(agentDir, [url.pathname.slice(1)]);
