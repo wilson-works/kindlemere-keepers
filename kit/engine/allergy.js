@@ -30,16 +30,17 @@ const NAMES = {
 const NAME = new Map(Object.entries(NAMES).flatMap(([name, words]) => words.split(' ').map((w) => [w, name])));
 const LISTED = { nuts: ['tree nuts', 'peanuts'], gluten: ['wheat'] };
 // Words that describe a food or a person and name neither, so they never hide a recipe.
-const PLAIN = new Set(('about added after all also and any anymore are aren baby back bad bag best black blend block blood brown but came can cans carries carry '
-  + 'challenge child clear cleared clinic cold color confirmed container cooked crushed cube cup dark daughter diced doctor doesn don dried dry each '
+const PLAIN = new Set(('about added after all also and any anymore are aren back bad bag best black blend block blood brown but came can cans carries carry '
+  + 'challenge clear cleared clinic cold color confirmed container cooked crushed cube cup dark diced doctor doesn don dried dry each '
   + 'eat eats everyone everything extra family firm food for free fresh frozen from golden gone great green ground had half has have her higher his home '
   + 'hot house ice inch isn jar just large lean leftover light lite longer low medium mild minute mixed more natural never none not nothing now old one only optional '
-  + 'other package part passed piece plain quick raw red reduced regular result results ripe said say says serious severe she short small son spray stick still style '
+  + 'other package part passed piece plain quick raw red reduced regular result results ripe said say says serious severe she short small spray stick still style '
   + 'summer sweet test tests that the there they this total tree type was water white whole with work wrong yellow').split(' '));
 
 // One food, or a list that ends in "and" or "or". Of a list with commas only, the first food counts: the rest stays out.
 const W = '(?!(?:it|them|that|this|any|anything|all|the|an?|his|her|my|our|their|no|not|other|known|foods?|more|longer|further|additional)\\b)[a-z][a-z-]*';
 const LIST = `${W}(?:(?:, ${W})*,? (?:and|or|nor) ${W}|/${W})*`;
+const EITHER = LIST.replace('(?:and|or|nor)', '(?:or|nor)'); // "no milk or egg allergy"; "no dairy and egg allergy" may mean the eggs are one
 // A statement has to stand on its own: "not allergic to eggs", never "not allergic to eggs in cake".
 const START = '(?<=^ *|[.,;:!?()–—-] *|\\b(?:and|but|so|while|whereas|though|although|now) )';
 const END = '(?= *(?:$|[.,;:!?()/–—]|-+ |\\b(?:but|though|although|while|whereas|yet|however|any ?more|now|after all|at all|either)\\b))';
@@ -49,8 +50,9 @@ const HAS_NO = "\\b(?:no longer|doesn't|don't|does not|do not) (?:has|have)(?: a
 const OUTGREW = "(?<!\\b(?:never|not|to|will|may|might|could|would|yet) |n't )\\b(?:outgrew|(?:has|have) (?:now )?outgrown|grew out of)";
 const FINE = '(?:is|are) (?:all |now |completely )*(?:fine|ok|okay|safe)(?: now| again| any ?more| for (?:everyone|us all|all of us)(?! but| except))*';
 const CLEARS = [
+  `\\b(?:nobody|no one|none of us) is (?:still )?allergic to (${LIST})${END}`,
   `${NOT} allergic to (${LIST})${END}`, `${NO} (?:known |food )*allerg(?:y|ies) to (${LIST})${END}`,
-  `(?:${NO}|${HAS_NO}) (${LIST})(?<=[^s\\W]) allerg(?:y|ies)${END}`, // "no egg allergy"; "no nuts, allergy" is not one
+  `(?:${NO}|${HAS_NO}) (${EITHER})(?<=[^s\\W]) allerg(?:y|ies)${END}`, // "no egg allergy"; "no nuts, allergy" is not one
   `${OUTGREW} (?:(?:the|his|her|my|our|their|an?) )?(${LIST})(?: allerg(?:y|ies)| one)?${END}`,
   `${START}(?:now |all |the )?(${LIST}) ${FINE}${END}`, `${START}(?:the )?(${LIST}) (?:is|are) no longer (?:a problem|an issue|an allergy|allergens?)${END}`,
   `\\bcan (?:now )?(?:eat|have) (${LIST}) (?:again|now)${END}`, `(?<=\\ballergic to ${LIST},? (?:but )?)not (?:to )?(${LIST})${END}`,
@@ -58,7 +60,7 @@ const CLEARS = [
 ].map((s) => new RegExp(s, 'g'));
 // "No allergies", "no longer allergic", "outgrew it". It counts only when the note says nothing else.
 const NOBODY = new RegExp([`${NOT} allergic to (?:anything|any foods?|it|them)\\b`, `${NOT} allergic\\b(?! to\\b)`, `${NO} (?:known |food |more )*allerg(?:y|ies)\\b`,
-  `${HAS_NO} (?:known |food )*allerg(?:y|ies)\\b`, '\\b(?:nobody|no one|none of us) (?:has|have|is) (?:any )?(?:food )?allerg(?:y|ies|ic)\\b(?: to anything\\b)?',
+  `${HAS_NO} (?:known |food )*allerg(?:y|ies)\\b`, '\\b(?:nobody|no one|none of us) (?:has|have|is) (?:any |an )?(?:food )?allerg(?:y|ies|ic)\\b(?: to anything\\b)?',
   `${OUTGREW} (?:it|them|that|all of (?:it|them)|(?:the|his|her) allerg(?:y|ies))\\b`, "^ *(?:it(?:'s| is| has)? )?(?:gone|outgrown|none|no longer an (?:allergy|issue))\\b"].join('|'), 'g');
 const LIKES = new RegExp(`\\b(?:loves?|likes?|enjoys?|eats?|can (?:eat|have)) (${LIST})${END}`, 'g');
 // "No other allergies", "not allergic to anything else": nothing is let back in, and nothing is in doubt.
@@ -91,8 +93,11 @@ function parse(fact) {
   const refused = new Set(listed(`\\b(?:no|not) (?:to )?(${LIST})`));
   const unclear = maybe || nobody || text.search(LIKES) >= 0 || /\b(fine|ok|okay|safe)\b/.test(text);
   const words = wordsOf(text);
+  // "My daughter is still allergic", with no food beside it, is about the food the note just cleared.
+  const bare = ALLERGY.test(text.replace(new RegExp(`\\ballerg(?:ic|y|ies) to ${LIST}|\\b${LIST} allerg(?:y|ies)\\b`, 'g'), ' '));
+  const me = /\b(?:i|i'm|me|myself)\b/.test(said(fact.text));
   return {
-    words, cleared, nobody, maybe, takenBack: TAKEN_BACK.test(text), adds: ADDS.test(text), unliked: wordsOf(text.replace(LIKES, ' ; ')),
+    words, cleared, nobody, maybe, takenBack: TAKEN_BACK.test(text) || (bare && (cleared.size > 0 || nobody)), me, adds: ADDS.test(text), unliked: wordsOf(text.replace(LIKES, ' ; ')),
     doubted: words.filter((w) => !firm.has(w) && (unclear || cleared.has(w) || refused.has(w))),
   };
 }
@@ -104,6 +109,9 @@ function follow(facts, isFood) {
   const known = new Set(wordsOf(about));
   // A word this subject has not used may be another person ("her brother has no allergies"): then it clears nothing told earlier.
   const stranger = (words) => words.some((w) => !isFood(w) && !known.has(w));
+  // The people named so far: a "no" about one of them says nothing about another.
+  const people = new Set();
+  const one = (n) => { const who = n.words.filter((w) => !isFood(w)).concat(n.me ? ['me'] : []); return who.length > 0 && [...people].some((p) => !who.includes(p)); };
   let out = new Set();
   let notes = [];
   let ask = new Set();
@@ -113,8 +121,8 @@ function follow(facts, isFood) {
     const n = parse(f);
     if (!note && !n.cleared.size) continue;
     last = f.at;
-    if (n.nobody && !n.takenBack && !stranger(n.unliked) && !n.unliked.some(isFood)) { out = new Set(); notes = []; ask = new Set(); continue; }
-    const sure = !n.takenBack && !stranger(n.words);
+    if (n.nobody && !n.takenBack && !one(n) && !stranger(n.unliked) && !n.unliked.some(isFood)) { out = new Set(); notes = []; ask = new Set(); continue; }
+    const sure = !n.takenBack && !one(n) && !stranger(n.words);
     const named = note ? n.words.concat(sure ? [] : [...n.cleared]) : [];
     const before = [...out, ...(note ? subject : [])];
     out = new Set(before.filter((w) => !(sure && n.cleared.has(w))).concat(named));
@@ -123,6 +131,7 @@ function follow(facts, isFood) {
     for (const w of named) if (n.doubted.includes(w) || (n.cleared.has(w) && !n.words.includes(w))) ask.add(w); else ask.delete(w);
     if (note) notes.push({ text: f.text, words: named.concat(subject), open: !n.cleared.size && !n.nobody });
     n.words.concat([...n.cleared]).forEach((w) => known.add(w));
+    n.words.filter((w) => !isFood(w)).concat(n.me ? ['me'] : []).forEach((w) => people.add(w));
   }
   const told = notes.filter((n, i) => n.words.some((w) => out.has(w) && isFood(w)) || (n.open && i === notes.length - 1));
   return { about, last, out: [...out], told: told.map((n) => n.text), ask: [...ask].filter((w) => out.has(w)) };

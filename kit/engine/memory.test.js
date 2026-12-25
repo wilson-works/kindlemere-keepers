@@ -37,7 +37,8 @@ for (const [said, food, word] of [['Allergic to peanuts, carries an EpiPen', 'pe
   ['Severe egg allergy', 'egg', 'egg'], ['Allergic to kiwi and strawberries', 'strawberr', 'strawberry'],
   ['Peanuts. No other allergies', 'peanuts', 'peanut'], ['One child: eggs. The other: no allergies', 'egg', 'egg'],
   ['One child is allergic to eggs while the other has no allergies', 'egg', 'egg'], ['Severe peanut allergy with no other known allergies', 'peanuts', 'peanut'],
-  ['My son has no allergies while my daughter is allergic to eggs', 'egg', 'egg']]) {
+  ['My son has no allergies while my daughter is allergic to eggs', 'egg', 'egg'], ['My son outgrew his egg allergy but my daughter is still allergic', 'egg', 'egg'],
+  ["I'm not allergic to eggs, my daughter is allergic", 'egg', 'egg']]) {
   test(`"${said}", then 40 other facts: every one of Avo's tools keeps to it`, () => {
     tell('nutrition', [['allergies', said], ...LATER]);
     const week = tool('nutrition', 'week-plan');
@@ -113,6 +114,16 @@ test('a newer note clears only what it says is safe, and the tools ask when it i
     tell('nutrition', facts);
     assert.deepStrictEqual(asks(), [], facts.map((f) => f[1]).join(' -> '));
   }
+  // One person's "no" is not another's.
+  for (const no of ['My son has no allergies', 'I have no allergies']) {
+    tell('nutrition', [['allergies', 'My daughter is allergic to eggs'], ['allergies', no]]);
+    assert.ok(said('egg'), no);
+    assert.deepStrictEqual(asks(), [], no);
+  }
+  for (const yes of ['Nobody has an allergy', 'Nobody is allergic to eggs any more', 'My daughter outgrew eggs']) {
+    tell('nutrition', [['allergies', 'My daughter is allergic to eggs'], ['allergies', yes]]);
+    assert.ok(!said('egg'), yes);
+  }
   tell('nutrition', [['Mia', 'Allergic to eggs'], ['Mia', 'Eggs are safe again']]);
   assert.ok(!said('egg'));
 });
@@ -146,7 +157,9 @@ test('only a plain "not allergic" lets a food back in', () => {
     // Said to be safe, and taken back in the same note.
     ['allergies', 'Eggs are safe for everyone but Leo', 'egg'], ['allergies', 'Eggs are fine, but not for me', 'egg'], ['allergies', 'He is not allergic to eggs. I am.', 'egg'], ['allergies', 'Leo is not allergic to eggs, Ana is', 'egg'],
     ['allergies', 'No egg allergy in my family, his family has it', 'egg'], ['allergies', 'Was told she outgrew milk, then she reacted again', 'milk'], ['allergies', 'can have eggs again but only in cake', 'egg'],
-    ["Leo's egg allergy", 'Ana is not allergic', 'egg'], ['fish allergy', 'He outgrew the milk allergy, not this one', 'fish']]) {
+    ["Leo's egg allergy", 'Ana is not allergic', 'egg'], ['fish allergy', 'He outgrew the milk allergy, not this one', 'fish'],
+    ['allergies', 'My son outgrew his egg allergy but my daughter is still allergic', 'egg'], ['allergies', "I'm not allergic to eggs, my daughter is allergic", 'egg'],
+    ['peanut allergy', 'Severe. My son has no allergies', 'peanuts'], ['allergies', 'No dairy and egg allergy', 'egg']]) {
     assert.ok(foods(text, about).to(food), `${about}, ${text}: ${food}`);
   }
   for (const [about, text, food] of [['allergies', 'No allergies, the test came back clear', 'peanuts'], ['allergies', 'No allergies any more, peanuts are fine now', 'peanuts'],
