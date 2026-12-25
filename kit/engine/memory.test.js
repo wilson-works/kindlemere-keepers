@@ -34,7 +34,8 @@ const offered = (out, food) => recipes.filter((r) => ['such as ', '; ', '- ', ':
   .filter((r) => r.allergens.concat(r.optional_allergens).includes(food) || r.ingredients.some((i) => i.item.toLowerCase().includes(food))).map((r) => r.title);
 
 for (const [said, food, word] of [['Allergic to peanuts, carries an EpiPen', 'peanuts', 'peanut'], ['My son has a milk allergy', 'milk', 'milk'],
-  ['Severe egg allergy', 'egg', 'egg'], ['Allergic to kiwi and strawberries', 'strawberr', 'strawberry']]) {
+  ['Severe egg allergy', 'egg', 'egg'], ['Allergic to kiwi and strawberries', 'strawberr', 'strawberry'],
+  ['Peanuts. No other allergies', 'peanuts', 'peanut'], ['One child: eggs. The other: no allergies', 'egg', 'egg']]) {
   test(`"${said}", then 40 other facts: every one of Avo's tools keeps to it`, () => {
     tell('nutrition', [['allergies', said], ...LATER]);
     const week = tool('nutrition', 'week-plan');
@@ -106,6 +107,22 @@ test('only a plain "not allergic" lets a food back in', () => {
   for (const [text, food] of [['Allergic to walnuts, not peanuts', 'peanuts'], ['Outgrew his egg allergy, still allergic to milk', 'egg'], ['No allergies. Loves eggs', 'egg'], ['Not allergic to peanuts after all. Peanuts are fine', 'peanuts'], ['No longer allergic to milk, just lactose intolerant', 'milk'], ['No longer allergic to eggs', 'egg'],
     ['No known food allergies', 'milk'], ["Doesn't have a peanut allergy", 'peanuts'], ['Allergic to tree nuts', 'peanuts']]) {
     assert.ok(!foods(text).to(food), `${text}: ${food}`);
+  }
+  // The food as people say it when the subject already says "allergies", and a denial that is about something else.
+  for (const [about, text, food] of [['allergies', 'Peanuts. No other allergies', 'peanuts'], ['allergies', 'Peanuts. No other known food allergies', 'peanuts'],
+    ['allergies', 'Peanuts, no allergies apart from that', 'peanuts'], ['allergies', 'kiwi, not allergic to anything else', 'kiwi'], ['allergies', 'peanuts - no longer allergic to eggs', 'peanuts'],
+    ['allergies', 'One child: eggs. The other: no allergies', 'egg'], ['allergies', 'One child: no allergies. The other: eggs', 'egg'], ['allergies', 'My son has no allergies. My daughter: kiwi', 'kiwi'],
+    ['allergies', 'No allergies. Loves eggs, but peanuts make her throat swell', 'peanuts'], ['allergies', 'No allergies aside from peanuts', 'peanuts'], ['allergies', 'Not allergic to eggs. Kiwi makes my mouth itch', 'kiwi'],
+    ['peanut allergy', 'Severe. No other allergies', 'peanuts'], ['peanut allergy', 'Severe. No allergies apart from that', 'peanuts'], ['peanut allergy', 'Severe, carries an EpiPen. Not allergic to tree nuts', 'peanuts'],
+    ["Mia's egg allergy", 'Bad. Her brother has no allergies', 'egg'], ['peanut allergy', 'Outgrew the kiwi allergy', 'peanuts'], ['peanut allergy', 'Eggs are fine now', 'peanuts'], ['allergies', 'Any nuts', 'almond']]) {
+    assert.ok(foods(text, about).to(food), `${about}, ${text}: ${food}`);
+  }
+  for (const [about, text, food] of [['allergies', 'No allergies, the test came back clear', 'peanuts'], ['allergies', 'No allergies any more, peanuts are fine now', 'peanuts'],
+    ['allergies', 'Peanuts are fine now, no allergies any more', 'peanuts'], ['allergies', 'Outgrew the peanut allergy', 'peanuts'], ['allergies', 'No allergies. Loves eggs, milk and fish', 'milk'],
+    ['allergies', 'No allergies any more, eats eggs and milk', 'milk'], ["Mia's egg allergy", 'Mia is no longer allergic', 'egg'], ['peanut allergy', 'Outgrew it, the doctor says', 'peanuts'], ['peanut allergy', 'No longer allergic to peanuts', 'peanuts'], ['peanut allergy', 'No allergies any more', 'peanuts'], ['kiwi allergy', 'Outgrew the kiwi allergy', 'kiwi'],
+    ['peanut allergy', 'Peanuts are fine now', 'peanuts'], ["son's allergies", 'No longer allergic to eggs', 'egg']]) {
+    assert.ok(!foods(text, about).to(food), `${about}, ${text}: ${food}`);
+    assert.deepStrictEqual(foods(text, about).told, [], `${about}, ${text}: not quoted as an allergy`);
   }
   assert.ok(foods('Severe, EpiPen in the bag', 'peanut allergy').to('peanuts'));
   assert.ok(!foods('No longer allergic', 'peanut allergy').to('peanuts'));
