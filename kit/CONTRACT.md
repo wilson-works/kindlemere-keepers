@@ -240,7 +240,7 @@ node kit/engine/toolsmith.js list  <agent>
   | `find(words)` | shelf matches: `[{ file, title, facts: [{ text, sources }] }]` |
   | `card(file)` | `{ title, sources, tags, body, facts }` |
   | `recall()` | everything remembered, as `{ lessons, facts, worked }`: every current fact, never cut short |
-  | `allergy()` | the foods they said they are allergic to: `{ foods, told, to(food), in(recipe), among(recipes) }`, `in` giving the food of theirs a cookbook recipe has, or `''` |
+  | `allergy()` | the foods they said they are allergic to: `{ foods, told, ask, to(food), in(recipe), among(recipes) }`. `in` gives the food of theirs a cookbook recipe has, or `''`. Every food an allergy note names stays out until they say plainly that it is safe or that nobody has an allergy, also when a newer note has the same subject; `ask` is the question to print when their words were not plain, or `''` |
   | `data(name)` | a JSON file the agent keeps in `knowledge/` (`<name>.json` or `<folder>/<name>.json`), parsed, read only; `null` when there is none |
   | `state.read(name)` / `state.write(name, text or object)` | its own files under `state/tools/<tool>/` |
 

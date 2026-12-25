@@ -42,7 +42,8 @@ run(__filename, (ctx) => {
 
   const shaped = [];
   if (has(/diabet|prediabet|blood sugar/)) shaped.push(['Because you have diabetes or prediabetes:', 'diabetes.md', /Emphasise non-starchy|Minimise red meat|Must refuse insulin/]);
-  if (has(/allerg|anaphyla/)) shaped.push(['Because you told me about an allergy:', 'food-allergies.md', /First decide: allergy|check all three declaration|Re-check on every purchase/]);
+  const allergy = ctx.allergy();
+  if (allergy.told.length) shaped.push(['Because you told me about an allergy:', 'food-allergies.md', /First decide: allergy|check all three declaration|Re-check on every purchase/]);
   if (has(/lactose/)) shaped.push(['Because of lactose:', 'food-allergies.md', /12 g lactose|lower-lactose dairy|replace the calcium/]);
   if (has(/gluten|celiac|coeliac/)) shaped.push(['Because of gluten:', 'celiac-and-gluten.md', /use products labelled|Oats are easily|"Wheat-free" is not/]);
   if (has(/vegan|vegetarian|plant.based/)) shaped.push(['Because you eat plant-based:', 'plant-based-and-genes.md', /Run the fixed checklist|carry that checklist/]);
@@ -67,7 +68,6 @@ run(__filename, (ctx) => {
   const AL = { milk: 'milk', dairy: 'milk', egg: 'egg', eggs: 'egg', fish: 'fish', shellfish: 'shellfish', nuts: 'tree nuts', 'tree nuts': 'tree nuts',
     peanut: 'peanuts', peanuts: 'peanuts', wheat: 'wheat', gluten: 'wheat', soy: 'soy', sesame: 'sesame' };
   // What they told me they are allergic to stays out, whether or not this run was asked to avoid it.
-  const allergy = ctx.allergy();
   // Berries go in both ways (strawberry, strawberries), so the plan command below leaves them out too.
   const theirs = allergy.among(book).flatMap((f) => (/[^aeiou]y$/.test(f) ? [f, f.replace(/y$/, 'ies')] : [f]));
   avoid.push(...theirs.filter((f) => !avoid.includes(f)));
@@ -82,6 +82,7 @@ run(__filename, (ctx) => {
     }
     out.push(`To put a week of them on the table: node tools/meal-week.js plan${diet.length ? ` --diet ${diet.join(',')}` : ''}${avoid.length ? ` --avoid ${avoid.join(',')}` : ''}`);
   } else out.push('', 'My cookbook is not on the shelf, so I have no recipes to offer. I never make one up.');
+  if (allergy.ask) out.push('', allergy.ask, '');
   out.push('Your shopping list comes from this plan: run prep-list next.');
   out.push('', `Rests on: ${[...used].join(', ')}`);
   ctx.state.write('last-plan.json', { at: new Date().toISOString(), days, built: true, shaped: shaped.map((s) => s[0]), cards: [...used] });

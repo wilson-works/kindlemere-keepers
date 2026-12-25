@@ -45,7 +45,9 @@ function makeCtx(key, tool) {
       return { title: c.title, sources: c.sources, tags: c.tags, body: c.body, facts: c.facts };
     },
     recall: () => memory.recall(key),
-    allergy: () => require('./allergy').read(memory.recall(key).facts),
+    // Every fact, not only the newest of a subject: "no longer allergic to eggs" never hides the peanuts told before it.
+    allergy: () => require('./allergy').read(memory.entries(key).filter((e) => e.kind === 'fact'),
+      (common.readJson(path.join(info.dir, 'knowledge', 'cookbook', 'recipes.json'), null) || {}).recipes),
     // A JSON file the agent keeps beside its cards (knowledge/<name>.json or knowledge/<folder>/<name>.json), read
     // only; null when there is none. Avo's cookbook is one: ctx.data('cookbook/recipes.json').
     data: (name) => {

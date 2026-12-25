@@ -67,7 +67,8 @@ run(__filename, (ctx) => {
     out.push('', `Recipes in my cookbook without ${what}${also.length ? `, or the ${also.join(' and ')} you told me about` : ''}${meal ? ` (${meal})` : ''}: ${shown.length} of ${book.length}${isGluten ? ' (gluten-free by their ingredients; still check labels on oats, broth and sauces)' : ''}.`,
       ...shown.slice(0, 6).map((r) => `  - ${r.title} (${r.meal}): ${r.source.url}`));
   }
-  if (/anaphyla|epipen|epi-pen/.test(told.join(' '))) out.push('', ...pick('scope-and-escalation.md', /anaphylactic/).map((f) => say(f, 'scope-and-escalation.md')));
+  if (allergy.ask) out.push('', allergy.ask);
+  if (/anaphyla|epipen|epi-pen/i.test(told.concat(allergy.told).join(' '))) out.push('', ...pick('scope-and-escalation.md', /anaphylactic/).map((f) => say(f, 'scope-and-escalation.md')));
   ctx.state.write('last-swap.json', { at: new Date().toISOString(), what, cards: [...used] });
   return [...out, '', `Rests on: ${[...used].join(', ')}`].join('\n');
 });

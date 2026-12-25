@@ -66,6 +66,7 @@ run(__filename, (ctx) => {
     if (!hits.length) out.push('Nothing in my cookbook fits that. I will not make one up: ask for their own recipe, or look one up and name its page.');
     if (all.length > hits.length) out.push('', `I left out ${all.length - hits.length} with a food you told me about an allergy to: ${allergy.among(all).join(', ')}.`);
     if (allergy.told.length) out.push('', `You told me about an allergy ("${allergy.told.join('"; "')}"): read every packaged label too (food-allergies card).`);
+    if (allergy.ask) out.push('', allergy.ask);
     return [...out, '', 'Rests on: cookbook.md'].join('\n');
   }
 
@@ -75,7 +76,7 @@ run(__filename, (ctx) => {
     if (!r) throw new Error(`There is no recipe ${id || '(no id)'} in my cookbook. Find one with: cookbook.js find`);
     const qty = (i) => [i.qty_text || (i.qty == null ? '' : i.qty), i.unit].filter(Boolean).join(' ');
     return [
-      ...(allergy.in(r) ? [`Not for you: it has ${allergy.in(r)}, and you told me "${allergy.told.join('"; "')}".`] : []),
+      ...(allergy.in(r) ? [`Not for you: it has ${allergy.in(r)}, and you told me "${allergy.told.join('"; "')}".`, ...(allergy.ask ? [allergy.ask] : [])] : []),
       `${r.title}: ${r.meal}, kept by ${KEEPER[r.keeper]}. Serves ${r.servings}${r.serving_size ? ` (${r.serving_size})` : ''}. Prep ${r.prep_min == null ? '?' : r.prep_min} min, cook ${r.cook_min == null ? '?' : r.cook_min} min.`,
       `From: ${r.source.name}, "${r.source.title}", ${r.source.url} (opened ${r.source.fetched}).`,
       `Diet: ${r.diet.join(', ') || 'none tagged'}. Contains: ${r.allergens.join(', ') || 'none of the nine'}${r.optional_allergens.length ? `; optional extras add ${r.optional_allergens.join(', ')}` : ''}.`,

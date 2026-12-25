@@ -66,7 +66,9 @@ run(__filename, (ctx) => {
   out.push('', 'Keep it safe while you prep:',
     ...pick('food-safety.md', /Poultry, all types|Ground beef|Whole cuts|Fish and shellfish|Reheated leftovers|Never leave perishable|Fridge at 40|Thaw in the fridge/).map((f) => say(f, 'food-safety.md')));
   const told = ctx.recall().facts.map((f) => `${f.about || ''} ${f.text}`.toLowerCase());
-  if (told.some((t) => /allerg|celiac|coeliac|gluten/.test(t))) out.push('', 'Because of your allergy or gluten:', ...pick('food-allergies.md', /Control cross-contact|Re-check on every purchase/).map((f) => say(f, 'food-allergies.md')));
+  const theirs = ctx.allergy();
+  if (theirs.told.length || told.some((t) => /celiac|coeliac|gluten/.test(t))) out.push('', 'Because of your allergy or gluten:', ...pick('food-allergies.md', /Control cross-contact|Re-check on every purchase/).map((f) => say(f, 'food-allergies.md')));
+  if (theirs.ask) out.push('', theirs.ask);
   out.push('', 'I keep no grocery prices. They change every month, and I have no current figure.');
   ctx.state.write('last-prep.json', { at: new Date().toISOString(), cook: sorted.map((d) => DAYS[d]), keepDays: lastDay });
   return [...out, '', `Rests on: ${[...used].join(', ')}`].join('\n');
