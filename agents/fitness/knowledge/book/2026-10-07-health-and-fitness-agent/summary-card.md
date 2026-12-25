@@ -64,8 +64,8 @@ and found two sourcing weaknesses that must not be repeated at face value.
 
 - **Council ruling: content only, shelved.** No build authorized pending one owner question (shared
   with the nutritionist and dog-training packs): is any domain agent turned into a demo, or are all
-  three shelved until a client asks? The council's own recommendation is to shelve all three and ship
-  the unrelated Balnce.Pro MCP endpoint instead — @research/council/council-summary-2026-10-07T03-30.md:82-90,153-163.
+  three shelved until a client asks? The council's own recommendation is to shelve all three
+  — @research/council/council-summary-2026-10-07T03-30.md:82-90,153-163.
 - **One advisory agent, two knowledge packs — not two sibling agents.** The council ruled the
   nutrition/fitness split is an artifact of two separate research-queue rows, not a real
   specialization boundary; the specialization trigger in this research pipeline is tool count

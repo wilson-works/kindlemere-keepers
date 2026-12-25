@@ -24,8 +24,8 @@
         "medicines-and-pku.md",
         "cookbook.md"
       ],
-      "sha256": "178ece5b267bf8c6ebfbbbdeb76ee0a7d0b86eae45bbaa33b7921fb22b67ed58",
-      "checked": "2026-10-09"
+      "sha256": "e9592b4e3c84e9bf3a6c59e163a7e7f3cc3d7083b17b89a2791ae91862e40b6b",
+      "checked": "2026-12-24"
     },
     {
       "name": "swap-finder",
@@ -43,8 +43,8 @@
         "scope-and-escalation.md",
         "cookbook.md"
       ],
-      "sha256": "0ec9fef8bdfa79c8ab079804710d19432b43fa2206bd4e48ddb0ab5f78db4c30",
-      "checked": "2026-10-09"
+      "sha256": "55c167ccd159ed8c096bae7b94a7f710953c285483f6a825f667c7c8f464b72e",
+      "checked": "2026-12-24"
     },
     {
       "name": "prep-list",
@@ -61,8 +61,8 @@
         "cookbook.md",
         "meal-prep-batch-day.md"
       ],
-      "sha256": "1709e7575efe325920ebad4317828bdd6b1e647d3dbab1fce9595aae850ad8b9",
-      "checked": "2026-10-10"
+      "sha256": "415b87aef3f619bf95bb760dc2647723d50e07ca0d5828feb7d495d72a06448a",
+      "checked": "2026-12-24"
     },
     {
       "name": "meal-week",
@@ -109,8 +109,8 @@
         "food-allergies.md",
         "meal-prep-storage.md"
       ],
-      "sha256": "dd93475812b54c003183c9d17b2135e61d1f7a78075103aede23401cf8470345",
-      "checked": "2026-10-09"
+      "sha256": "f1af9175d5ad1b692ae7e8146cae9fc45031cdd0305f7cc14252c7091f053a0f",
+      "checked": "2026-12-24"
     }
   ]
 }

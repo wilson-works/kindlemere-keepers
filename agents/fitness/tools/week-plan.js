@@ -38,7 +38,8 @@ run(__filename, (ctx) => {
   if (flag(/suicid|self-harm|hurt myself|harm (myself|someone)|crisis|dissociat/)) stops.push(['crisis-line.md', 'Any mention of suicidal ideation']);
   if (flag(/chest pain|chest pressure|faint|passed out|palpitation|irregular heart|short(ness)? of breath|fever/)) stops.push(['refusal-checklist.md', 'chest pain, fainting']);
   if (flag(/concussion|head injur|hit (my|his|her) head/)) stops.push(['refusal-checklist.md', 'suspected concussion']);
-  if (flag(/pregnan/) && !flag(/(provider|midwife|obstetric|doctor|ob)[^|]*(cleared|okay|approved|discussed|said yes|go-ahead)/)) stops.push(['refusal-checklist.md', 'The person is pregnant']);
+  const pregnant = told.some((t) => /pregnan/.test(t) && !/\b(not|no longer) pregnant\b/.test(t));
+  if (pregnant && !flag(/(provider|midwife|obstetric|doctor|ob)[^|]*(cleared|okay|approved|discussed|said yes|go-ahead)/)) stops.push(['refusal-checklist.md', 'The person is pregnant']);
   if (flag(/uncontrolled (blood pressure|hypertension)|blood pressure[^|]*(200|very high|not controlled)/)) stops.push(['refusal-checklist.md', 'Resting blood pressure is over 200/110']);
   if (flag(/(sprain|swollen|swelling|can.t bear weight|cannot bear weight|new pain|torn|acute injur)/)) stops.push(['refusal-checklist.md', 'An undiagnosed or acute muscle']);
   const level = pick('level', 'level') || pick('level', 'activity');

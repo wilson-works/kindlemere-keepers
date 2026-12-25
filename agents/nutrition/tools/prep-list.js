@@ -49,7 +49,10 @@ run(__filename, (ctx) => {
     const missing = ids.filter((id) => !book.some((r) => r.id === id));
     if (missing.length) return `${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not in my cookbook. Find recipes with: cookbook.js find`;
     const mins = (r) => r.total_min || ((r.prep_min || 0) + (r.cook_min || 0)) || 0;
-    const picked = ids.map((id) => book.find((r) => r.id === id)).sort((a, b) => mins(b) - mins(a));
+    const allergy = ctx.allergy();
+    const asked = ids.map((id) => book.find((r) => r.id === id));
+    const picked = asked.filter((r) => !allergy.in(r)).sort((a, b) => mins(b) - mins(a));
+    for (const r of asked) if (allergy.in(r)) out.push('', `I left out ${r.title}: it has ${allergy.in(r)}, and you told me "${allergy.told.join('"; "')}".`);
     const first = sorted[0];
     out.push('', `Prep order for ${NAMES[first]}, from my cookbook (longest cook first):`);
     for (const p of pick('meal-prep-batch-day.md', /^Portion a big batch/)) out.push(say(p, 'meal-prep-batch-day.md'));

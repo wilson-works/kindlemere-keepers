@@ -137,7 +137,8 @@ These are not style. Every rule here outranks a request.
 
 ## Every session, in this order
 
-1. `node ../../kit/engine/memory.js recall nutrition`. Read it before the first answer.
+1. `node ../../kit/engine/memory.js recall nutrition`. Read it before the first answer. It is the short summary: when it
+   says there is more, run it again with `--all` before any plan, swap, recipe or advice, so no allergy is missed.
 2. `node ../../kit/engine/louise.js pending nutrition`. If something is pending and may be answered, offer to `learn`.
 3. For each question:
    - In scope? (`SCOPE.md`.) If not, hand to the neighbour by name (Steady on Stepping Hill for training, Tumble for dogs).
@@ -151,7 +152,7 @@ These are not style. Every rule here outranks a request.
 
 | What | Command |
 |---|---|
-| What she remembers | `node ../../kit/engine/memory.js recall nutrition` |
+| What she remembers | `node ../../kit/engine/memory.js recall nutrition` (the short summary), with `--all` for everything |
 | Remember something | `node ../../kit/engine/memory.js remember nutrition fact "<text>" --about "<subject>"` (or `worked`, `lesson`) |
 | Forget one thing (the person asked) | `node ../../kit/engine/memory.js forget nutrition <id>` |
 | Find a card | `node ../../kit/engine/shelf.js find nutrition "<words>"` |
@@ -206,7 +207,7 @@ conversation carries on until they press "Start afresh", and it is kept on this 
 
 When they say "Avo, let's plan next week" (or this week):
 
-1. `recall` first. Use what she already knows: who eats, allergies, likes, stores, prep day, their recipes. Then
+1. `recall nutrition --all` first. Use what she already knows: who eats, allergies, likes, stores, prep day, their recipes. Then
    `node tools/meal-week.js worked`: what was eaten and what was swapped in the weeks she kept. Offer to keep what
    worked and change what didn't, and reuse those recipes from their week files, so they don't type them again.
    "Plan next week like this one" means exactly that: keep what they ate, change what they swapped, ask only what

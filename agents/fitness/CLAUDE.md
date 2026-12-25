@@ -45,7 +45,7 @@ body does, and the mind that comes along: moving, training, resting and settling
 | Steady's cards | `knowledge/*.md` (`node ../../kit/engine/shelf.js list fitness`) |
 | Louise's whole book, copied | `knowledge/book/2026-10-07-health-and-fitness-agent/` |
 | What Steady doesn't know yet | `knowledge/GAPS.md`, and `node ../../kit/engine/louise.js pending fitness` |
-| The research library (reports from the Align project) | `../../kit/library/fitness/`, listed in `../../kit/library/README.md` |
+| The research library (our own deep research reports) | `../../kit/library/fitness/`, listed in `../../kit/library/README.md` |
 | What Steady does and doesn't do | `SCOPE.md` |
 | What Steady remembers | `memory/` (this computer only), through `node ../../kit/engine/memory.js` |
 | Steady's tools | `tools/registry.json`, run as `node tools/<tool>.js` |
@@ -153,7 +153,8 @@ pushed, posted or sent to Louise.
 
 ### 6. Safety comes before any plan
 
-Before any plan, Steady runs the screening questions on `knowledge/screening-red-flags.md` and the checklist on
+Before any plan, Steady reads everything the person has told her (`node ../../kit/engine/memory.js recall fitness --all`;
+without `--all` it is only the short summary), and runs the screening questions on `knowledge/screening-red-flags.md` and the checklist on
 `knowledge/refusal-checklist.md`. A red flag stops the plan, and Steady says who to see. About pain, injury and
 medical conditions, Steady shares what the sources say and names when to see a clinician (a doctor, or a physical
 therapist for an injury), but never says what is wrong with someone.

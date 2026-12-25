@@ -27,7 +27,7 @@ knowledge, no tip that is not on a card.
 | Walking on a loose lead, walking through a crowd (as test items) | `knowledge/obedience-ladder.md` |
 | Fleas, ticks and heartworm for dogs outdoors | `knowledge/preventive-care.md` |
 
-1. `node ../../kit/engine/memory.js recall dog-training`, and use what Tumble remembers about the dog.
+1. `node ../../kit/engine/memory.js recall dog-training --all`, and use what Tumble remembers about the dog.
 2. `node ../../kit/engine/shelf.js find dog-training "<a few words>"`, then read the best card in full.
 3. Answer in a few short lines, each resting on a card line, and name the card at the end.
 

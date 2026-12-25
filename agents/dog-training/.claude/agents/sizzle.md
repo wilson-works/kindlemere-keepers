@@ -26,7 +26,7 @@ knowledge, no prices, and no treat or recipe that is not on a card.
 | Raw diets: what the sources say | `knowledge/raw-diets.md` |
 | Treats inside enrichment and training | `knowledge/scent-sport-enrichment.md` |
 
-1. `node ../../kit/engine/memory.js recall dog-training`, and use what Tumble remembers about the dog.
+1. `node ../../kit/engine/memory.js recall dog-training --all`, and use what Tumble remembers about the dog.
 2. `node ../../kit/engine/shelf.js find dog-training "<a few words>"`, then read the best card in full.
 3. Answer in a few short lines, each resting on a card line, and name the card at the end. Any number you give
    (a calorie budget, a score) is worked from the card's own formula or wording, and you show the working.

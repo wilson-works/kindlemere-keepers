@@ -32,7 +32,7 @@ From the agent folder (`agents/nutrition`):
   then offer their own dinners from the kept weeks that they ate, quick cooks first, checked against what they leave
   out. Read the recipe from its week file (state/tools/meal-week/week-<monday>.json).
 - Find cards: `node ../../kit/engine/shelf.js find nutrition "<words>"`, then `node ../../kit/engine/shelf.js show nutrition <card>`.
-- What the person told Avo: `node ../../kit/engine/memory.js recall nutrition`.
+- What the person told Avo: `node ../../kit/engine/memory.js recall nutrition --all`.
 - Your cards first: `meal-planning-and-shopping.md`, `food-safety.md`, `recipe-adaptation.md`, `eating-patterns.md`,
   `protein.md`, `food-allergies.md`. The `prep-list` tool (`node tools/prep-list.js --cook "sun,wed"`) gives the
   batch-cook schedule with safe keep-times.

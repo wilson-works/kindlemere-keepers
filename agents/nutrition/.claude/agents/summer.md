@@ -28,7 +28,7 @@ on: short, warm, a little bright, never preachy. No good food and bad food, and 
 From the agent folder (`agents/nutrition`):
 
 - Find cards: `node ../../kit/engine/shelf.js find nutrition "<words>"`, then `node ../../kit/engine/shelf.js show nutrition <card>`.
-- What the person told Avo: `node ../../kit/engine/memory.js recall nutrition`.
+- What the person told Avo: `node ../../kit/engine/memory.js recall nutrition --all`.
 - Your cards first: `recipe-adaptation.md` (cutting added sugar in a recipe), `labels-and-energy.md` and
   `macronutrients.md` (added sugars on a label, the Daily Value), `frameworks.md` (the added-sugar limit),
   `eating-patterns.md` (sweets in a DASH week), `life-stages.md` (added sugar for children), `food-allergies.md`.

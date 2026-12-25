@@ -5,12 +5,13 @@
  * One line of JSON per entry in agents/<agent>/memory/memory.jsonl (git-ignored). Node built-ins only.
  *
  *   remember(key, kind, text, about)   { id }   kind: fact | worked | lesson
- *   recall(key, limit)                 { lessons, facts, worked } — every lesson, the latest fact per subject, the most
- *                                      recent worked lines; each list newest first, at most `limit` (default 20)
+ *   recall(key, limit)                 { lessons, facts, worked } — every lesson, the latest fact per subject, every
+ *                                      worked line; each list newest first. All of them, so a tool or a safety check
+ *                                      never misses an allergy told long ago; `limit` is only for a short summary
  *   lessons(key)                       the lessons, newest first
  *   forget(key, id)                    true when it was there and is gone
  *
- * CLI: remember <agent> <kind> "<text>" [--about "<subject>"] | recall <agent> [--limit n] | lessons <agent>
+ * CLI: remember <agent> <kind> "<text>" [--about "<subject>"] | recall <agent> [--all | --limit n] | lessons <agent>
  *      | forget <agent> <id>   [--json]
  */
 
@@ -50,7 +51,7 @@ function remember(key, kind, textIn, aboutIn) {
 }
 
 function recall(key, limitIn) {
-  const limit = Math.max(1, Number(limitIn) || 20);
+  const limit = Math.max(1, Number(limitIn) || Infinity);
   const es = entries(key).slice().reverse();
   const lessons = es.filter((e) => e.kind === 'lesson');
   const seen = new Set();
@@ -90,10 +91,13 @@ if (require.main === module) {
       return { text: `Remembered ${r.id}.`, data: r };
     }
     if (cmd === 'recall') {
-      const r = recall(key, args.limit);
+      // The short summary a talk starts with: 20 of each, and it says when there is more. --all gives every one.
+      const r = recall(key, args.all ? undefined : Number(args.limit) || 20);
+      const more = recall(key).facts.length - r.facts.length;
       if (!r.lessons.length && !r.facts.length && !r.worked.length) return { text: 'Nothing remembered yet.', data: r, code: 1 };
       const part = (h, xs) => (xs.length ? [`${h}:`, ...xs.map((e) => `  ${line(e)}`)] : []);
-      return { text: [...part('Lessons', r.lessons), ...part('What they told me', r.facts), ...part('What worked', r.worked)].join('\n'), data: r };
+      return { text: [...part('Lessons', r.lessons), ...part('What they told me', r.facts),
+        ...(more ? [`  ...and ${more} more they told me. Read them all before any plan, swap or advice: recall ${key} --all`] : []), ...part('What worked', r.worked)].join('\n'), data: r };
     }
     if (cmd === 'lessons') {
       const ls = lessons(key);
@@ -104,6 +108,6 @@ if (require.main === module) {
       const gone = forget(key, a);
       return gone ? { text: `Forgotten ${a}.`, data: { forgotten: a } } : { text: `There is nothing remembered as ${a}.`, data: { forgotten: null }, code: 1 };
     }
-    throw common.refuse('Use: memory.js remember <agent> fact|worked|lesson "<text>" [--about "<subject>"] | recall <agent> | lessons <agent> | forget <agent> <id>');
+    throw common.refuse('Use: memory.js remember <agent> fact|worked|lesson "<text>" [--about "<subject>"] | recall <agent> [--all] | lessons <agent> | forget <agent> <id>');
   });
 }

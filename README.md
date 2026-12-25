@@ -54,7 +54,7 @@ You ask something its cards do not cover. It never guesses. It looks, in this or
 
 1. **A book Louise already wrote**, when she is on this computer (`kit/engine/learn.js <agent> --find`, then
    `--book`): it copies that book's summary card onto its shelf and answers from it.
-2. **The research library**, `kit/library/<agent>/`: deep research reports from the Align project, each citing its own
+2. **The research library**, `kit/library/<agent>/`: our own deep research reports, each citing its own
    studies. It names the report and the study.
 3. **The web, straight away**, with Claude Code's WebSearch and WebFetch only. It prefers government health agencies,
    professional bodies and peer-reviewed reviews, gives the page's address beside each fact, and searches for the
@@ -98,7 +98,7 @@ These wait for your word:
 Kindlemere needs Node 18 or later and nothing else: no `npm install`, no account, no database. To talk with Avo and
 Tumble in their rooms (and for the keepers to look things up on the web) it also needs Claude Code on the same
 computer. Louise, the research librarian, is optional: without her the keepers use their cards, the research library
-and the web.
+and the web. To have her, put her folder, named `louise`, beside this one, or name it in the `LOUISE_DIR` setting.
 
 **Asher comes with it.** Asher the Dasher is Kindlemere's own dog. If you have no dog, Asher keeps you company:
 Tumble trains with him, and his plans and practice sessions work as a demo. Tell Tumble about your own dog under My
@@ -116,7 +116,9 @@ It prints the park's address, `http://127.0.0.1:7572/kit/kindlemere.html` with t
 browser on the same computer. The rooms use ports 7571, 7572 and 7573. If one is taken, give that keeper another port
 in a file that stays on your computer, for example `agents/nutrition/agent.config.json` with `{ "port": 7574 }`, and
 start the park again. Optional, for the sky over your own town: `kit/realm.config.json` with your latitude and
-longitude, one decimal place, for example `{ "lat": 51.5, "lon": -0.1 }`.
+longitude, one decimal place, for example `{ "lat": 51.5, "lon": -0.1 }`. Optional, for your phone: publish each room
+on your own private network (for example with `tailscale serve`) and name that address in the room's
+`agent.config.json`, for example `{ "phone": "https://<machine>.<tailnet>.ts.net" }`.
 
 **In a WilsonWorks Workspace.** Kindlemere installs as one agent (its `agent.json` at the top of this folder, key
 `kindlemere`): from the Workspace folder,
@@ -145,24 +147,6 @@ Everything a keeper knows and how it looks lives in plain files you can change:
 
 WilsonWorks builds personalized versions: your own keepers, your own field, your own research shelf. See
 https://wilsonworks.studio/ai-consulting/agents.
-
-## Install on HQ
-
-The repo is at `D:\Hub\20-Coding\Projects\wellbeing-agents`. It needs Node and nothing else: no `npm install`.
-
-1. Bring it up to date: `git pull` on `main`.
-2. Docker holds port 7571 on HQ. Give the nutritionist another port in a file that stays on this computer:
-   `agents/nutrition/agent.config.json` with `{ "port": 7574 }`.
-3. Optional, for the sky: `kit/realm.config.json` with your town's latitude and longitude, one decimal place, for
-   example `{ "lat": 35.5, "lon": -97.5 }`. Without it the sky follows the middle of this computer's time zone.
-4. Check each agent: `node kit/engine/fences.js check`, then for each agent
-   `node kit/engine/shelf.js check <agent> --strict` and `node kit/engine/toolsmith.js list <agent>`.
-5. Start the park, `node kit/dashboard/park.js`, or one room, `node agents/<agent>/dashboard/server.js`, and open
-   the address it prints.
-6. Optional, for the phone: publish each room on the tailnet (`tailscale serve --bg --https=<port>
-   http://127.0.0.1:<room port>`) and name that address in the room's `agent.config.json`, for example
-   `{ "port": 7574, "phone": "https://<machine>.<tailnet>.ts.net:8448" }`. The room then answers that host too, and the
-   Kindlemere page opened from the phone links to the rooms' phone addresses.
 
 What an agent learns about you stays on this computer: `agents/*/memory/`, `agents/*/state/` and every
 `*.config.json` are never committed.
