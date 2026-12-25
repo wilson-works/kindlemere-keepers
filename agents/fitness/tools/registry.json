@@ -21,8 +21,8 @@
         "special-populations.md",
         "exercise-for-mood.md"
       ],
-      "sha256": "9c4ed616f312326e3d10fdbc9f4e392b071371cf447deb84b23f8d6939ffff4f",
-      "checked": "2026-10-07"
+      "sha256": "a0423c4b2d733f3d7877ea8d1757b4dd4775244dc42450368a3a2bc01712ae0d",
+      "checked": "2026-12-24"
     },
     {
       "name": "progress-log",
@@ -76,8 +76,8 @@
         "refusal-checklist.md",
         "crisis-line.md"
       ],
-      "sha256": "e8132e390ca646f666e55bd4fd1cfc3044827b843841a71a7fc6beb76510ce5c",
-      "checked": "2026-10-07"
+      "sha256": "38d4009d7077ae80ddbbc050348f2e575f75c448180f6881bcd3f0e88a6d756e",
+      "checked": "2026-12-24"
     }
   ]
 }

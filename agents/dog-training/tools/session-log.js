@@ -50,7 +50,7 @@ run(__filename, (ctx) => {
 
   const s = log.sessions;
   if (!s.length) return `No sessions logged for ${name} yet.`;
-  // The day on this computer's clock (Central on HQ), not the UTC date.
+  // The day on this computer's clock, not the UTC date.
   const day = (x) => { const d = new Date(x.at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const now = Date.now();
   const lastWeek = s.filter((x) => now - Date.parse(x.at) < 7 * 864e5);

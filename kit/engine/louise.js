@@ -4,8 +4,8 @@
  * kit/engine/louise.js — an agent's way onto Louise's list, through her own script (kit/CONTRACT.md, section 6).
  * Node built-ins only. Louise's folder is only ever read, except through her own `engine/requests.js add`.
  *
- *   louiseDir()                      her folder: LOUISE_DIR, else <Hub>\20-Coding\{Projects,Active}\louise, where
- *                                    <Hub> is D:\Hub then C:\Hub (the first holding CLAUDE.md). Throws when none
+ *   louiseDir()                      her folder: the LOUISE_DIR setting, else the folder named louise beside this one.
+ *                                    Throws when neither is hers
  *   libraryDir()                     her library (her own `node engine/config.js where`), or null
  *   libraryDirs()                    every shelf she reads (her own config's roots), first root first
  *   ask(key, topic, framing)         { queued, message, already }
@@ -35,18 +35,9 @@ function louiseDir() {
     if (!isFile(path.join(dir, 'engine', 'requests.js'))) throw common.refuse(`LOUISE_DIR is ${dir}, but Louise's engine/requests.js is not there.`);
     return dir;
   }
-  const tried = [];
-  for (const hub of ['D:\\Hub', 'C:\\Hub']) {
-    // String concatenation, not path.join on a drive that may not exist: a missing drive is a miss, not an error.
-    if (!isFile(`${hub}\\CLAUDE.md`)) { tried.push(`${hub} (no Hub here)`); continue; }
-    for (const zone of ['Projects', 'Active']) {
-      const dir = `${hub}\\20-Coding\\${zone}\\louise`;
-      if (isFile(`${dir}\\engine\\requests.js`)) return dir;
-      tried.push(dir);
-    }
-    break;
-  }
-  throw common.refuse(`I could not find Louise's folder. I looked in: ${tried.join('; ')}. Set LOUISE_DIR to her folder.`);
+  const beside = path.join(common.REPO, '..', 'louise');
+  if (isFile(path.join(beside, 'engine', 'requests.js'))) return beside;
+  throw common.refuse(`I could not find Louise's folder. I looked in: ${beside}. Set LOUISE_DIR to her folder.`);
 }
 
 function node(dir, args) {

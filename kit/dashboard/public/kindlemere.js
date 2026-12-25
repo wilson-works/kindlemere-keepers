@@ -14,7 +14,7 @@
  * the dog has a day of its own and plays fetch anywhere in the realm (/kit/kindlemere-dog.js). window.kindlemere.hold(true)
  * (from /kit/kit.js) keeps everyone home while a room is busy. The signpost's arms lead to their places, and going there
  * is a camera move through the one world (window.kindlemere.go). Reduced motion: all still.
- * The place: kit/realm.config.json ({ "lat": 35.5, "lon": -97.5 }) through /api/realm on an agent's page, else this
+ * The place: kit/realm.config.json ({ "lat": 51.5, "lon": -0.1 }) through /api/realm on an agent's page, else this
  * computer's time zone. Add ?km-time=2026-10-07T21:30 to the page's address to see another hour.
  * Each scene, once drawn, fires 'kindlemere:ready' on window with { svg, scene, part }: svg is the characters' layer,
  * scene the stack, part('dog') finds the parts marked data-km-part (dog, dog-head, dog-pupils, dog-ball). The stack

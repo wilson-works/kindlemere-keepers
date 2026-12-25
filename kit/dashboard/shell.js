@@ -48,7 +48,7 @@ function send(res, status, body, headers) {
 }
 const json = (res, status, obj) => send(res, status, JSON.stringify(obj), { 'Content-Type': 'application/json; charset=utf-8' });
 
-/** Where this computer is, for the realm's live sky: kit/realm.config.json, { "lat": 35.5, "lon": -97.5 }, or {}. */
+/** Where this computer is, for the realm's live sky: kit/realm.config.json, { "lat": 51.5, "lon": -0.1 }, or {}. */
 function realmPlace() {
   let p = {};
   try { p = common.readJson(path.join(KIT, 'realm.config.json'), null) || {}; } catch (_) { return {}; }

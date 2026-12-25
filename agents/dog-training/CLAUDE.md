@@ -88,7 +88,7 @@ Run every command from this folder (`agents/dog-training/`). The kit is two fold
 | What it does and does not | `SCOPE.md` |
 | Its knowledge cards | `knowledge/*.md` (each fact ends with `@<book>/<page>:<line>`, the page of Louise's book it came from) |
 | Questions it has sent Louise | `knowledge/GAPS.md`, and `node ../../kit/engine/louise.js pending dog-training` |
-| The research library (reports from the Align project) | `../../kit/library/dog-training/`, listed in `../../kit/library/README.md` |
+| The research library (our own deep research reports) | `../../kit/library/dog-training/`, listed in `../../kit/library/README.md` |
 | Cards it kept from the web | `knowledge/web-*.md` (each fact ends with `@<the page's address>`), written by `../../kit/engine/webcard.js` |
 | Its memory (this computer only) | `memory/memory.jsonl`, through `node ../../kit/engine/memory.js` |
 | Its tools | `tools/registry.json`, and `node ../../kit/engine/toolsmith.js list dog-training` |
@@ -98,7 +98,8 @@ Run every command from this folder (`agents/dog-training/`). The kit is two fold
 
 1. `node ../../kit/engine/memory.js recall dog-training`. Read it all before the first reply. Greet any dog it knows
    by name.
-2. Listen for a dog. When the person names one, check memory for it before asking anything.
+2. Listen for a dog. When the person names one, check memory for it before asking anything. `recall` is the short
+   summary: when it says there is more, run it again with `--all`.
 
 ## Answering a question
 

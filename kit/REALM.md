@@ -111,7 +111,7 @@ script draws the picture inline and, once a minute:
   date on this computer: craters when it is full, a fresh constellation of stars when it is new, with the phase and
   the date under the lens.
 
-The place comes from `kit/realm.config.json` on this computer, `{ "lat": 35.5, "lon": -97.5 }` (one decimal place is
+The place comes from `kit/realm.config.json` on this computer, `{ "lat": 51.5, "lon": -0.1 }` (one decimal place is
 plenty; the file is never committed), read through `GET /api/realm`. Without it, the place is the middle of this
 computer's time zone. To see another hour, add `?km-time=2026-10-08T19:30` to the page's address.
 
@@ -206,7 +206,7 @@ the signs to each scene".
 - **Smooth on a big screen.** A camera on the move is moved and scaled on the graphics card, not drawn again each
   frame, and the view is drawn sharp where it comes to rest (for a moment in a long move the picture is a little
   soft). In full daylight the land's light filter is left off, since it is then the picture as drawn: that doubles
-  the frame rate. On HQ's 4K screen, by day: 60 frames a second at rest, 54 to 57 in a glide. At night, with the
+  the frame rate. On a 4K screen, by day: 60 frames a second at rest, 54 to 57 in a glide. At night, with the
   light on: about 30 at rest and 20 to 25 on the move.
 
 ## Colour
