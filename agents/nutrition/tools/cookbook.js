@@ -49,7 +49,7 @@ run(__filename, (ctx) => {
   const line = (r) => `- ${r.id}: ${r.title} (${r.meal}, ${KEEPER[r.keeper]}; serves ${r.servings}${mins(r) ? `; ${mins(r)} min` : ''}) ${r.diet.join(', ')}${r.allergens.length ? ` | contains ${r.allergens.join(', ')}` : ''} | ${r.source.url}`;
 
   const cmd = String(ctx.args._[0] || ctx.args.do || 'find');
-  const told = ctx.recall().facts.map((f) => `${f.about || ''} ${f.text}`.toLowerCase()).join(' ');
+  const allergy = ctx.allergy();
 
   if (cmd === 'find') {
     const f = {
@@ -57,13 +57,16 @@ run(__filename, (ctx) => {
       meal: list(ctx.args.meal), keeper: list(ctx.args.keeper), diet: list(ctx.args.diet), avoid: list(ctx.args.avoid),
     };
     const limit = Math.max(1, Math.min(60, Number(ctx.args.limit) || 12));
-    const hits = R.filter((r) => fits(r, f));
+    const all = R.filter((r) => fits(r, f));
+    const hits = all.filter((r) => !allergy.in(r));
     ctx.state.write('last-find.json', { at: new Date().toISOString(), filter: f, ids: hits.map((r) => r.id) });
     const out = [`${hits.length} of ${R.length} recipes in my cookbook fit${f.meal.length ? ` (${f.meal.join(', ')})` : ''}${f.diet.length ? `, ${f.diet.join(', ')}` : ''}${f.avoid.length ? `, without ${f.avoid.join(', ')}` : ''}.`];
     out.push(...hits.slice(0, limit).map(line));
     if (hits.length > limit) out.push(`...and ${hits.length - limit} more (--limit).`);
     if (!hits.length) out.push('Nothing in my cookbook fits that. I will not make one up: ask for their own recipe, or look one up and name its page.');
-    if (/allerg|anaphyla/.test(told)) out.push('', 'You told me about an allergy: read every packaged label too (food-allergies card).');
+    if (all.length > hits.length) out.push('', `I left out ${all.length - hits.length} with a food you told me about an allergy to: ${allergy.among(all).join(', ')}.`);
+    if (allergy.told.length) out.push('', `You told me about an allergy ("${allergy.told.join('"; "')}"): read every packaged label too (food-allergies card).`);
+    if (allergy.ask) out.push('', allergy.ask);
     return [...out, '', 'Rests on: cookbook.md'].join('\n');
   }
 
@@ -73,6 +76,7 @@ run(__filename, (ctx) => {
     if (!r) throw new Error(`There is no recipe ${id || '(no id)'} in my cookbook. Find one with: cookbook.js find`);
     const qty = (i) => [i.qty_text || (i.qty == null ? '' : i.qty), i.unit].filter(Boolean).join(' ');
     return [
+      ...(allergy.in(r) ? [`Not for you: it has ${allergy.in(r)}, and you told me "${allergy.told.join('"; "')}".`, ...(allergy.ask ? [allergy.ask] : [])] : []),
       `${r.title}: ${r.meal}, kept by ${KEEPER[r.keeper]}. Serves ${r.servings}${r.serving_size ? ` (${r.serving_size})` : ''}. Prep ${r.prep_min == null ? '?' : r.prep_min} min, cook ${r.cook_min == null ? '?' : r.cook_min} min.`,
       `From: ${r.source.name}, "${r.source.title}", ${r.source.url} (opened ${r.source.fetched}).`,
       `Diet: ${r.diet.join(', ') || 'none tagged'}. Contains: ${r.allergens.join(', ') || 'none of the nine'}${r.optional_allergens.length ? `; optional extras add ${r.optional_allergens.join(', ')}` : ''}.`,

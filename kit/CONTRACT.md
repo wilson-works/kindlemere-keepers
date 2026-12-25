@@ -117,7 +117,7 @@ computer only.
 
 ```
 node kit/engine/memory.js remember <agent> fact|worked|lesson "<text>" [--about "<subject>"]
-node kit/engine/memory.js recall   <agent> [--limit <n>]
+node kit/engine/memory.js recall   <agent> [--all | --limit <n>]
 node kit/engine/memory.js lessons  <agent>
 node kit/engine/memory.js forget   <agent> <id>
 ```
@@ -126,8 +126,10 @@ node kit/engine/memory.js forget   <agent> <id>
   one in `recall`; the older one is kept in the file.
 - `worked`: something that helped, or did not. `lesson`: a rule the agent learned for itself.
 - `remember` prints `Remembered <id>.` (`<id>` is `m-<number>`).
-- `recall`: what a new session needs first: every lesson, the latest fact per subject, the most recent `worked` lines
-  (`--limit`, default 20 each). Prints `Nothing remembered yet.` when empty.
+- `recall`: the short summary a talk starts with: the lessons, the latest fact per subject and the `worked` lines, newest
+  first (`--limit`, default 20 each). When there are more facts it says how many, and `--all` prints every one: run that
+  before any plan, swap or advice. Prints `Nothing remembered yet.` when empty.
+- Code never gets the short one: `recall()` in a tool, and `/api/memory`, give every current fact.
 - `lessons`: the lessons only. `forget`: removes one entry by id (the person asked), and says so.
 
 Example: `node kit/engine/memory.js remember fitness fact "Knee feels sore after long runs" --about "knee"`
@@ -142,9 +144,8 @@ node kit/engine/louise.js gaps       <agent>
 node kit/engine/louise.js send-gaps  <agent>
 ```
 
-- **Where Louise is:** `LOUISE_DIR` when set; else the Hub root (`D:\Hub` then `C:\Hub`, the first with `CLAUDE.md`)
-  with `20-Coding\Projects\louise` then `20-Coding\Active\louise`, the first holding `engine/requests.js`. None found:
-  exit `2` with the paths it tried. `where` prints the folder.
+- **Where Louise is:** the `LOUISE_DIR` setting; without it, the folder named `louise` beside this one, when it holds
+  `engine/requests.js`. Not there: exit `2` with the path it tried. `where` prints the folder.
 - `ask` runs Louise's own `node engine/requests.js add "<topic>" "<framing>"` in her folder. The framing she gets starts
   `Asked by <name>, <title>, of the wellbeing agents (<agent>).` then the agent's framing. It records the request in
   `agents/<agent>/state/asked-louise.json` (`{ "requests": [{ "topic", "framing", "asked", "louise_dir", "status":
@@ -163,7 +164,7 @@ node kit/engine/louise.js send-gaps  <agent>
   `gaps` lists them, each marked `asked` or `not asked`. `send-gaps` asks Louise each one not asked yet, once.
 - Drills never write her real list: set `LOUISE_DIR` to a rig copy of her folder.
 
-Example: `LOUISE_DIR=D:/tmp/rigs/cw1007-louise node kit/engine/louise.js ask dog-training "Recall training for herding breeds" "Our owner's dog ignores recall near sheep."`
+Example: `LOUISE_DIR=../louise-copy node kit/engine/louise.js ask dog-training "Recall training for herding breeds" "Our owner's dog ignores recall near sheep."`
 
 ## 7. Learning from Louise: `kit/engine/learn.js`
 
@@ -238,7 +239,8 @@ node kit/engine/toolsmith.js list  <agent>
   | `agent` | `{ key, name, dir }` |
   | `find(words)` | shelf matches: `[{ file, title, facts: [{ text, sources }] }]` |
   | `card(file)` | `{ title, sources, tags, body, facts }` |
-  | `recall()` | the memory `recall` gives, as `{ lessons, facts, worked }` |
+  | `recall()` | everything remembered, as `{ lessons, facts, worked }`: every current fact, never cut short |
+  | `allergy()` | the foods they said they are allergic to: `{ foods, told, ask, to(food), in(recipe), among(recipes) }`. `in` gives the food of theirs a cookbook recipe has, or `''`. Every food an allergy note names stays out until they say plainly that it is safe or that nobody has an allergy, also when a newer note has the same subject; `ask` is the question to print when their words were not plain, or `''` |
   | `data(name)` | a JSON file the agent keeps in `knowledge/` (`<name>.json` or `<folder>/<name>.json`), parsed, read only; `null` when there is none |
   | `state.read(name)` / `state.write(name, text or object)` | its own files under `state/tools/<tool>/` |
 
@@ -331,7 +333,7 @@ What the shell does:
   | `/api/agent` | `agent.json` as JSON |
   | `/api/shelf?q=<words>` | `{ cards: [{ file, title, sources, facts }] }`; every card when `q` is empty |
   | `/api/card/<file>` | `{ file, title, sources, tags, body }` |
-  | `/api/memory` | `{ lessons, facts, worked }`, as `recall` |
+  | `/api/memory` | `{ lessons, facts, worked }`, all of it |
   | `/api/louise` | `{ requests: [...] }` from `state/asked-louise.json`, and `{ gaps: [...] }` from `GAPS.md` |
   | `/api/tools` | `registry.json`, each tool with `ok` (it still matches its entry) |
   | `/api/realm` | `{ lat, lon }` from `kit/realm.config.json` (this computer's place, never committed), else `{}` |

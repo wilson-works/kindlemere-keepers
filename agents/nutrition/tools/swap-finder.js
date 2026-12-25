@@ -32,10 +32,11 @@ run(__filename, (ctx) => {
 
   const isLactose = /lactose/.test(what) || (/milk|dairy/.test(what) && (ctx.args.intolerance || told.some((t) => /lactose/.test(t))));
   const isGluten = /gluten|wheat|celiac|coeliac|barley|rye|oat/.test(what);
-  const allergyTold = told.some((t) => /allerg|anaphyla/.test(t) && t.includes(what.split(' ')[0]));
+  const allergy = ctx.allergy();
+  const allergyTold = allergy.to(what);
 
   out.push('First, which is it:', ...pick('food-allergies.md', /First decide: allergy/).map((f) => say(f, 'food-allergies.md')));
-  if (isLactose && !ctx.args.allergy) {
+  if (isLactose && !ctx.args.allergy && !allergyTold) {
     out.push('', 'Lactose is an intolerance, so find your dose rather than cut it all:',
       ...pick('food-allergies.md', /12 g lactose|Small portions|Lactase enzyme|Hidden lactose|Non-dairy calcium/).map((f) => say(f, 'food-allergies.md')));
   } else if (isGluten) {
@@ -58,14 +59,16 @@ run(__filename, (ctx) => {
     const word = new RegExp(`\\b${what.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
     const free = book.filter((r) => (isGluten ? r.diet.includes('gluten-free')
       : al ? !r.allergens.concat(r.optional_allergens).includes(al) && (al !== 'tree nuts' || !r.allergens.includes('peanuts'))
-        : !r.ingredients.some((i) => word.test(i.item))));
+        : !r.ingredients.some((i) => word.test(i.item)))).filter((r) => !allergy.in(r));
     const meal = String(ctx.args.meal && ctx.args.meal !== true ? ctx.args.meal : '').toLowerCase();
     const shown = free.filter((r) => !meal || r.meal === meal);
     used.add('cookbook.md');
-    out.push('', `Recipes in my cookbook without ${what}${meal ? ` (${meal})` : ''}: ${shown.length} of ${book.length}${isGluten ? ' (gluten-free by their ingredients; still check labels on oats, broth and sauces)' : ''}.`,
+    const also = allergy.among(book).filter((f) => !f.startsWith(what.replace(/s$/, '')));
+    out.push('', `Recipes in my cookbook without ${what}${also.length ? `, or the ${also.join(' and ')} you told me about` : ''}${meal ? ` (${meal})` : ''}: ${shown.length} of ${book.length}${isGluten ? ' (gluten-free by their ingredients; still check labels on oats, broth and sauces)' : ''}.`,
       ...shown.slice(0, 6).map((r) => `  - ${r.title} (${r.meal}): ${r.source.url}`));
   }
-  if (/anaphyla|epipen|epi-pen/.test(told.join(' '))) out.push('', ...pick('scope-and-escalation.md', /anaphylactic/).map((f) => say(f, 'scope-and-escalation.md')));
+  if (allergy.ask) out.push('', allergy.ask);
+  if (/anaphyla|epipen|epi-pen/i.test(told.concat(allergy.told).join(' '))) out.push('', ...pick('scope-and-escalation.md', /anaphylactic/).map((f) => say(f, 'scope-and-escalation.md')));
   ctx.state.write('last-swap.json', { at: new Date().toISOString(), what, cards: [...used] });
   return [...out, '', `Rests on: ${[...used].join(', ')}`].join('\n');
 });

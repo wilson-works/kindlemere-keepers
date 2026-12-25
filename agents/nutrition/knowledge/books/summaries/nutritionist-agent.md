@@ -96,7 +96,7 @@ Read the marathon files for depth; this card is the entry point, not a replaceme
    healthy-population scope and the CKD counter-number (0.55–0.60 g/kg/day) in the same row;
    accept-criterion is a grep for `g/kg` across the pack returning none that lacks both.
    @research/council/council-summary-2026-10-07T03-30.md:79
-2. Get an owner ruling on who buys this agent (fleet-office question) before any build work
+2. Get an owner ruling on who buys this agent before any build work
    starts; council recommendation is to shelve. @research/council/council-summary-2026-10-07T03-30.md:159
 3. Merge the nutrition and fitness backlog rows into one agent spec with two content packs instead
    of two sibling agents. @research/council/council-summary-2026-10-07T03-30.md:32

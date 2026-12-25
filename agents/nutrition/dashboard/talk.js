@@ -17,9 +17,9 @@
  */
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
+const { findClaude } = require('../../../kit/engine/claude');
 
 const KIT = '../../kit/engine';
 const TALK_TOOLS = 'Read,Grep,Glob,Bash,Task,Edit,Write,WebSearch,WebFetch';
@@ -40,24 +40,6 @@ const AT_THE_TABLE = [
 const SESSION_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LONGEST_TURN_MS = 10 * 60 * 1000;
 const MAX_TEXT = 2000;
-
-const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch (_) { return false; } };
-
-// Claude Code on this computer: the newest the VS Code extension carries (an npm install on the PATH can lag far
-// behind it), else claude on the PATH, else ~/.local/bin. The same order Bryn uses. Null when there is none.
-function findClaude() {
-  const exe = process.platform === 'win32' ? 'claude.exe' : 'claude';
-  const base = path.join(os.homedir(), '.vscode', 'extensions');
-  let dirs = [];
-  try { dirs = fs.readdirSync(base).filter((d) => /^anthropic\.claude-code-\d/.test(d)); } catch (_) { dirs = []; }
-  const ver = (d) => (/-(\d+(?:\.\d+)*)/.exec(d) || [0, '0'])[1].split('.').map(Number);
-  dirs.sort((a, b) => { const x = ver(a); const y = ver(b); for (let i = 0; i < Math.max(x.length, y.length); i += 1) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0); return 0; });
-  for (const d of dirs) { const f = path.join(base, d, 'resources', 'native-binary', exe); if (isFile(f)) return f; }
-  const paths = String(process.env.PATH || process.env.Path || '').split(path.delimiter).filter(Boolean);
-  paths.push(path.join(os.homedir(), '.local', 'bin'));
-  for (const p of paths) { const f = path.join(p.replace(/^"|"$/g, ''), exe); if (isFile(f)) return f; }
-  return null;
-}
 
 // What she is doing, in her words, from the tool she just reached for.
 function activity(tool) {

@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const memory = require('../../../kit/engine/memory');
+const { findClaude } = require('../../../kit/engine/claude');
 
 const KEY = 'dog-training';
 const NAME_RE = /^[A-Za-z][A-Za-z '-]{0,23}$/;
@@ -47,11 +48,8 @@ const bad = (message) => Object.assign(new Error(message), { status: 400 });
 const ASHER = 'Asher';
 const isAsher = (n) => /^asher( the dasher)?$/i.test(String(n || '').trim());
 
-// Talking with Tumble. The CLI is found where npm puts it on Windows, or on the PATH; TUMBLE_CLAUDE names another.
+// Talking with Tumble. Claude Code is found the way Avo finds it (kit/engine/claude.js); TUMBLE_CLAUDE names another.
 // TUMBLE_CHAT_MODEL picks the model when the installed CLI's default cannot run.
-const CLAUDE = process.env.TUMBLE_CLAUDE
-  || (process.platform === 'win32' && process.env.APPDATA
-    ? path.join(process.env.APPDATA, 'npm', 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe') : 'claude');
 const TALK_TOOLS = ['Read', 'Grep', 'Glob', 'Bash', 'Task', 'WebSearch', 'WebFetch'];
 const TALK_ALLOWED = ['Read', 'Grep', 'Glob', 'Task',
   'Bash(node ../../kit/engine/shelf.js:*)', 'Bash(node ../../kit/engine/memory.js:*)', 'Bash(node ../../kit/engine/louise.js:*)',
@@ -156,7 +154,8 @@ module.exports = function routes(agentDir) {
     return new Promise((resolve) => {
       let out = '';
       let child;
-      try { child = spawn(CLAUDE, args, { cwd: agentDir, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }); } catch (_) {
+      // None found: spawn is given nothing, throws, and the person is told so below.
+      try { child = spawn(process.env.TUMBLE_CLAUDE || findClaude(), args, { cwd: agentDir, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }); } catch (_) {
         resolve({ ok: false, text: 'I can\'t start a conversation on this computer. Open a Claude chat in my folder instead.' });
         return;
       }

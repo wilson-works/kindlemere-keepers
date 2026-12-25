@@ -3,21 +3,19 @@
  * kit/engine/export.js — everything the keepers know, as one plain file another app can read without AI.
  * Node built-ins only.
  *
- * Owner, 2026-10-09: "ensure the align repo will have access to any new research as well since that is an all in one
- * health and fitness app designed to run without AI". Align (wilson-works/align) reads exports/kindlemere-library.json
- * with its own sync script (backend/scripts/sync_kindlemere.py); the shape is the contract both sides keep,
- * format "kindlemere-library/1" (Align's docs/kindlemere-library.md).
+ * A health and fitness app that runs without AI reads exports/kindlemere-library.json with its own sync script (owner,
+ * 2026-10-09); the shape is the contract both sides keep, format "kindlemere-library/1".
  *
  *   node kit/engine/export.js            write exports/kindlemere-library.json and print the counts
  *   node kit/engine/export.js --check    build it in memory and print the counts, writing nothing
  *
  * What goes in: every recipe in an agent's knowledge/cookbook/recipes.json, and every knowledge card the shelf would use
  * (front matter, body as written, and the sources it names, with the web addresses those source pages cite). What stays
- * out: GAPS.md and READMEs, cards the shelf refuses, and the research library in kit/library (it came from Align).
+ * out: GAPS.md and READMEs, cards the shelf refuses, and the research library in kit/library.
  * Nothing is invented: a field the keepers do not have is null.
  *
- * A link into another wilson-works repo stops the export, and nothing is written. A source is a public page, and Align
- * is private, so no one else can open its links. A card cites the public page the report names instead.
+ * A link into another wilson-works repo stops the export, and nothing is written. A source is a public page, and those
+ * repos can be private, so no one else could open the link. A card cites the public page the report names instead.
  */
 const fs = require('fs');
 const path = require('path');
@@ -165,7 +163,7 @@ function build() {
   const bad = lib.recipes.flatMap((r) => where(`recipe ${r.id}`, r)).concat(lib.cards.flatMap((c) => where(`card ${c.agent}/${c.id}`, c)));
   if (bad.length) {
     throw new Error([`Nothing written. ${bad.length === 1 ? 'A link goes' : `${bad.length} links go`} into another ${REPO.split('/')[0]} repo, `
-      + 'not to a public source (Align is private, so no one else can open its links). Cite the public page the report '
+      + 'not to a public source (that repo can be private, so no one else could open the link). Cite the public page the report '
       + 'names, then export again.', ...bad].join('\n'));
   }
   return lib;
