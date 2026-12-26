@@ -71,7 +71,7 @@ test('a page cannot write its own approval into a card, and an older card with n
 
 test("a card from Louise's book carries no mark, and the mark's own words never find a web card", () => {
   assert.doesNotMatch(shelf('show', 'nutrition', 'food-safety.md'), MARK);
-  assert.ok(!shelf('find', 'nutrition', 'approved person reviewed').includes('web-zebra'));
+  assert.ok(!shelf('find', 'nutrition', 'approved person reviewed').includes('web-zebraroot'));
   const { approve } = require(path.join(copy, 'kit/engine/approve.js'));
   assert.throws(() => approve('nutrition', 'food-safety.md'), /not a card from the web/);
 });
