@@ -143,7 +143,7 @@ Everything a keeper knows and how it looks lives in plain files you can change:
   where it came from (the card format is in `kit/CONTRACT.md`, section 3). Add a card, edit one, or delete one; the
   keeper answers from what is there. Its research shelf is `kit/library/<keeper>/`.
 - **Who it is:** its name, title and lines are in `agents/<keeper>/agent.json`; how it talks and what it will and won't
-  do are in `agents/<keeper>/CLAUDE.md` and `SCOPE.md`.
+  do are in `agents/<keeper>/CLAUDE.md` and `SCOPE.md`; how it does each job is in `agents/<keeper>/.claude/skills/`.
 - **How it looks:** every figure and the park itself are drawn by `kit/art/make-kindlemere.js`. Change the drawing
   there and run `node kit/art/make-kindlemere.js` to redraw them all. The colours are in `kit/design/tokens.css`.
 

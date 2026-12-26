@@ -3,7 +3,7 @@
 /**
  * Tumble's own dashboard routes (kit/CONTRACT.md section 10: an agent may pass routes to the shell). Node built-ins and
  * the kit's memory only. Everything a person tells the page about their dog goes into Tumble's memory on this computer,
- * as the same facts Tumble keeps in a chat (CLAUDE.md, Remembering a dog), and nowhere else.
+ * as the same facts Tumble keeps in a chat (.claude/skills/remember-a-dog), and nowhere else.
  *
  *   GET  /api/remembered                       counts only: dogs, facts, worked, lessons
  *   GET  /api/dogs                             the person's dogs: name, the facts Tumble keeps, their look, their cues,
