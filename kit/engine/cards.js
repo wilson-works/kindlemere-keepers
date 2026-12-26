@@ -7,7 +7,8 @@
  *   facts(body, bodyStart)   [{ text, line, sources: [{ page, line }], web: [url] }] — each bullet with its @ sources
  *                            (a page of Louise's book, or a web address for a card from the web); line is the card
  *                            file's line the bullet starts on
- *   read(file)               { file, title, sources, tags, louise_book, copied, origin, fetched, body, facts, refused }
+ *   read(file)               { file, title, sources, tags, louise_book, copied, origin, fetched, reviewed, body, facts,
+ *                            refused }
  *                            refused is null, or a plain sentence saying why the shelf will not use it
  *   cardsIn(dir)             every card file name in a knowledge folder (not GAPS.md or README.md), sorted
  *   words(text)              the words worth matching on, lower case, without the small ones
@@ -16,6 +17,10 @@
  * A card from the web (owner, 2026-10-09: the keepers search the web when Louise can't answer) carries
  * `origin: web`, `fetched: YYYY-MM-DD` and web addresses as its sources, and each fact ends with `@<web address>`.
  * kit/engine/webcard.js writes them.
+ *
+ * A web page can say anything, so a card from the web is not reviewed until a person approves it
+ * (kit/engine/approve.js writes `reviewed: YYYY-MM-DD`). Until then read() puts NOT_REVIEWED in front of its body and
+ * of each of its facts, so whatever shows, prints or exports the card says so too.
  */
 
 const fs = require('fs');
@@ -26,6 +31,7 @@ const SOURCE_RE = /@(?:research\/)?([A-Za-z0-9][\w.\/-]*?\.md)(?::(\d+))?(?![\w.
 // A web source: @ then an http(s) address, up to a space; a full stop or comma after it is the sentence's, not the URL's.
 const WEB_RE = /@(https?:\/\/[^\s<>"'`]+?)(?=[.,;:!?)\]]*(?:\s|$))/g;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const NOT_REVIEWED = '(Not reviewed: found on the web, no person has approved it yet.)';
 const NOT_CARDS = new Set(['gaps.md', 'readme.md']);
 const STOP = new Set(['a', 'an', 'and', 'the', 'of', 'on', 'for', 'to', 'in', 'is', 'are', 'it', 'its', 'with', 'what',
   'how', 'can', 'do', 'does', 'my', 'me', 'i', 'you', 'your', 'at', 'by', 'or', 'be', 'about', 'should', 'when', 'from',
@@ -98,6 +104,7 @@ function read(file) {
     copied: typeof data.copied === 'string' ? data.copied : '',
     origin: typeof data.origin === 'string' ? data.origin : '',
     fetched: typeof data.fetched === 'string' ? data.fetched : '',
+    reviewed: DATE_RE.test(data.reviewed) ? data.reviewed : '',
     body,
     facts: facts(body, bodyStart),
     refused: null,
@@ -109,6 +116,10 @@ function read(file) {
     else if (card.sources.some((s) => !/^https?:\/\/\S+$/.test(s))) card.refused = 'A card from the web lists only web addresses as its sources.';
     else if (!webIn(body).length) card.refused = 'Nothing in it says which web page a fact came from (no @https:// source).';
     else if (!DATE_RE.test(card.fetched)) card.refused = 'Its fetched date is not YYYY-MM-DD.';
+    if (!card.reviewed) {
+      card.body = `${NOT_REVIEWED}\n\n${body}`;
+      card.facts = card.facts.map((f) => ({ ...f, text: `${NOT_REVIEWED} ${f.text}` }));
+    }
     return card;
   }
   const missing = ['title', 'louise_book', 'copied'].filter((k) => !card[k]);
@@ -132,4 +143,4 @@ function words(text) {
     .map((w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
 }
 
-module.exports = { parse, facts, read, cardsIn, words, sourcesIn, webIn };
+module.exports = { NOT_REVIEWED, parse, facts, read, cardsIn, words, sourcesIn, webIn };

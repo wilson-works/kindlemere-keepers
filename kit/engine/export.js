@@ -123,6 +123,7 @@ function cardsOf(agent) {
       topic: Array.isArray(c.tags) && c.tags.length ? c.tags[0] : null,
       body: String(c.body || '').trim(), sources, origin,
       updated: typeof c.copied === 'string' ? c.copied : null,
+      ...(origin === 'web' ? { reviewed: c.reviewed || null } : {}), // null: no person has approved it, and its body says so
     });
   }
   return out;
