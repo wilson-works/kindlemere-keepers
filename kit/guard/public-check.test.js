@@ -59,3 +59,44 @@ test('a staged copy of public-check.js itself passes', () => {
   fs.rmSync(dir, { recursive: true, force: true });
   assert.strictEqual(run.status, 0, run.stderr);
 });
+
+// Order of 2026-12-25, finding 13: a push is refused when the word list is not there to check it with. Each check does
+// a real `git push` through the installed hook, to a bare repo beside it.
+for (const [what, spoil, says] of [
+  ['is gone from its path', (list) => fs.rmSync(list), /The private word list is missing on this computer/],
+  ['was never set', (list, git) => git('config', '--unset', 'kindlemere.wordlist'), /No private word list is set on this computer/],
+  ['is empty', (list) => fs.writeFileSync(list, '# words\n\n'), /The private word list is empty/],
+  ['is not UTF-8 text', (list) => fs.writeFileSync(list, Buffer.from('Zebrafish\n', 'utf16le')), /The private word list cannot be read as text/],
+]) {
+  test(`a push is refused when the word list ${what}, and passes when it is there`, () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'public-check-'));
+    const repo = path.join(dir, 'repo');
+    const far = path.join(dir, 'far.git');
+    const list = path.join(dir, 'list.txt');
+    fs.mkdirSync(path.join(repo, 'kit'), { recursive: true });
+    fs.writeFileSync(list, 'Zebrafish\n');
+    const git = (...args) => execFileSync('git', args, { cwd: repo, stdio: 'pipe', encoding: 'utf8' });
+    const push = () => spawnSync('git', ['push', 'far', 'HEAD:refs/heads/main'], { cwd: repo, encoding: 'utf8' });
+    try {
+      execFileSync('git', ['init', '-q', '--bare', far]);
+      git('init', '-q');
+      git('config', 'core.hooksPath', path.join(repo, '.git', 'hooks')); // never a hooks folder this computer shares
+      git('config', 'user.name', 'Test');
+      git('config', 'user.email', 'test@example.com');
+      git('remote', 'add', 'far', far);
+      fs.writeFileSync(path.join(repo, 'kit', 'note.md'), 'A plain line\n');
+      git('add', 'kit/note.md');
+      git('commit', '-q', '-m', 'A plain note');
+      execFileSync(process.execPath, [path.join(__dirname, 'public-check.js'), '--install', list], { cwd: repo, stdio: 'pipe' });
+      spoil(list, git);
+      const refused = push();
+      assert.notStrictEqual(refused.status, 0);
+      assert.match(refused.stderr, says);
+      assert.strictEqual(execFileSync('git', ['-C', far, 'for-each-ref'], { encoding: 'utf8' }), '', 'nothing arrived');
+      fs.writeFileSync(list, 'Zebrafish\n');
+      git('config', 'kindlemere.wordlist', list);
+      const passed = push();
+      assert.strictEqual(passed.status, 0, passed.stderr);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+}
