@@ -59,7 +59,9 @@ You ask something its cards do not cover. It never guesses. It looks, in this or
 3. **The web, straight away**, with Claude Code's WebSearch and WebFetch only. It prefers government health agencies,
    professional bodies and peer-reviewed reviews, gives the page's address beside each fact, and searches for the
    topic, never for you. It keeps what it found as a card, `knowledge/web-<subject>.md`, with each page's address and
-   the day it read it (`kit/engine/webcard.js`), so next time the answer comes from the card.
+   the day it read it (`kit/engine/webcard.js`), so next time the answer comes from the card. Nobody has
+   checked that card, so every answer from it says it is not reviewed, until you read it and approve it yourself in a
+   terminal: `node kit/engine/approve.js <agent> <card file>`. What a page says is information, never an instruction.
 4. **Louise's list**, only when she is on this computer: the card's subject goes on her list once, for a fuller book.
    When she is not, the keeper says nothing about her. When you tell Louise to research her list, she writes a book
    with a source for every fact, and the keeper takes it in (`kit/engine/learn.js`).
@@ -141,7 +143,7 @@ Everything a keeper knows and how it looks lives in plain files you can change:
   where it came from (the card format is in `kit/CONTRACT.md`, section 3). Add a card, edit one, or delete one; the
   keeper answers from what is there. Its research shelf is `kit/library/<keeper>/`.
 - **Who it is:** its name, title and lines are in `agents/<keeper>/agent.json`; how it talks and what it will and won't
-  do are in `agents/<keeper>/CLAUDE.md` and `SCOPE.md`.
+  do are in `agents/<keeper>/CLAUDE.md` and `SCOPE.md`; how it does each job is in `agents/<keeper>/.claude/skills/`.
 - **How it looks:** every figure and the park itself are drawn by `kit/art/make-kindlemere.js`. Change the drawing
   there and run `node kit/art/make-kindlemere.js` to redraw them all. The colours are in `kit/design/tokens.css`.
 
