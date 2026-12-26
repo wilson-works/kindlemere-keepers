@@ -36,7 +36,7 @@ function find(key, q) {
     let score = 0;
     const hits = [];
     for (const f of c.facts) {
-      const fw = new Set(cards.words(f.text));
+      const fw = new Set(cards.words(f.text.replace(cards.NOT_REVIEWED, ''))); // the mark is not what the fact is about
       const n = want.filter((w) => fw.has(w)).length;
       if (n) { score += n; hits.push({ f, n }); }
     }
@@ -128,7 +128,7 @@ if (require.main === module) {
       const cs = all(key);
       const good = cs.filter((c) => !c.refused);
       const bad = cs.filter((c) => c.refused);
-      const lines = good.map((c) => `${c.file}  ${c.title}  (${c.sources.length} source${c.sources.length === 1 ? '' : 's'})`);
+      const lines = good.map((c) => `${c.file}  ${c.title}  (${c.sources.length} source${c.sources.length === 1 ? '' : 's'})${c.origin === 'web' && !c.reviewed ? '  not reviewed' : ''}`);
       if (bad.length) lines.push('', 'Refused:', ...bad.map((c) => `${c.file}  ${c.refused}`));
       if (!cs.length) return { text: 'The shelf is empty.', data: [], code: 1 };
       return { text: lines.join('\n'), data: cs.map(({ body, ...rest }) => rest) };
@@ -143,7 +143,7 @@ if (require.main === module) {
     if (cmd === 'show') {
       const c = show(key, a);
       if (c.refused) return { text: `${c.file} is refused: ${c.refused}`, data: c, code: 2 };
-      const from = c.origin === 'web' ? `\nFrom the web, fetched ${c.fetched}.` : '';
+      const from = c.origin === 'web' ? `\nFrom the web, fetched ${c.fetched}. ${c.reviewed ? `Approved by a person on ${c.reviewed}.` : 'Not reviewed: say so in any answer that uses it.'}` : '';
       return { text: `${c.title}\nSources: ${c.sources.join(', ')}${from}\n\n${c.body.trim()}`, data: c };
     }
     if (cmd === 'check') {

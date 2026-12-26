@@ -6,7 +6,7 @@
 //      because the words themselves are personal; its path is kept in local git config, never committed),
 //   2. .ics files and pictures (screenshots; the art here is SVG),
 //   3. a new top-level path this repo has never used.
-// No list on this computer means nothing can be checked, so it refuses rather than passing.
+// No list on this computer, or one that cannot be read, means nothing can be checked, so it refuses rather than passing.
 //
 //   node kit/guard/public-check.js --install <word list>   set the list's path and install the git hooks
 //   node kit/guard/public-check.js --all                   report every hit in the whole tree; changes nothing
@@ -45,8 +45,13 @@ function loadWords() {
     stop([`The private word list is missing on this computer: ${file}`,
       'Nothing could be checked. Put the list back at that path (never inside this repo) and try again.']);
   }
+  // A list saved as UTF-16 (PowerShell's > does it) would read as words that never match, and let everything through.
+  const raw = fs.statSync(file).isFile() ? fs.readFileSync(file) : null;
+  if (!raw || raw.includes(0) || !require('buffer').isUtf8(raw)) {
+    stop([`The private word list cannot be read as text: ${file}`, 'Nothing could be checked. Save it as a UTF-8 text file and try again.']);
+  }
   // A line "allow: <phrase>" is a phrase already public (a cited author, say), never a word to refuse.
-  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#'));
+  const lines = raw.toString('utf8').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#'));
   ALLOW = lines.filter((s) => /^allow:/i.test(s)).map((s) => s.slice(6).trim()).filter(Boolean) // a bare "allow:" is dropped
     .map((p) => new RegExp(escape(p), 'gi'));
   const words = lines.filter((s) => !/^allow:/i.test(s));
