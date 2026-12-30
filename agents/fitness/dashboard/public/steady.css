@@ -218,3 +218,6 @@ body { background: var(--a-sky); }
   .find .km-btn { width: 100%; }
   .pack { padding: var(--km-space-4); }
 }
+
+/* The talk at the top of the trail (/kit/kindlemere-talk.js) is there from the first moment, also while she still stands up on the hill. */
+[data-talk="on"] .stage.at-foot .trail { display: block; }
