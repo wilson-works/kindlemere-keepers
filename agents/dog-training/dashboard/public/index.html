@@ -7,6 +7,7 @@
 <link rel="icon" href="/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/kit/design/tokens.css">
 <link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/kit/chat.css">
 <link rel="stylesheet" href="/tumble.css">
 </head>
 <body data-agent="dog-training">
@@ -31,6 +32,7 @@
     </div>
 
     <section class="tm-board" aria-label="With Tumble in Lakeside Field" data-km-card="Tumble's board">
+    <div class="km-keepers-talk" id="talk" hidden></div>
     <div class="tm-board-top">
       <div class="tm-dogs" id="dogs" aria-label="Your dogs"></div>
       <button class="km-btn-quiet tm-pause" id="pause" type="button" aria-pressed="false" hidden>Pause Lakeside Field</button>
@@ -159,7 +161,7 @@
     <h2 class="tm-h" id="books-h">Tumble's books</h2>
     <button class="km-btn-quiet" type="button" id="books-close">Close</button>
   </div>
-  <p class="tm-note">Talk with me under Talk, or in a Claude chat opened in my folder, <code>agents/dog-training</code>. Barkley (outdoor play and the woods) and Sizzle (food and treats) answer with me in both.</p>
+  <p class="tm-note">Talk with me on this page, or in a Claude chat opened in my folder, <code>agents/dog-training</code>. Barkley (outdoor play and the woods) and Sizzle (food and treats) answer with me in both.</p>
   <div class="km-grid tm-rooms">
     <section class="km-card" aria-labelledby="know-h">
       <h3 class="tm-h3" id="know-h">What I know</h3>
@@ -195,6 +197,8 @@
 <footer class="km-foot"><p>Tumble's Field, down by the lake. Your own meals are Avo's, up in the Orchard. Your runs and stretches are Steady's, on the Hill.</p></footer>
 <script src="/kit/kit.js"></script>
 <script src="/fetch.js"></script>
+<script src="/kit/chat.js"></script>
+<script src="/kit/kindlemere-talk.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

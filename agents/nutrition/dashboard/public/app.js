@@ -74,7 +74,9 @@
       const step = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
       if (!step) return;
       ev.preventDefault();
-      const next = tabs[(i + step + tabs.length) % tabs.length];
+      let at = i;
+      do at = (at + step + tabs.length) % tabs.length; while (tabs[at].offsetParent === null);   // a tab that is put away is passed
+      const next = tabs[at];
       show(next);
       next.focus();
     });
@@ -90,7 +92,7 @@
       li.append(el('p', null, 'Nothing is planned for this week yet.'));
       const go = el('button', 'km-btn', 'Plan a week with me');
       go.type = 'button';
-      go.addEventListener('click', () => { show($('tab-plan')); $('tab-plan').focus(); });
+      go.addEventListener('click', () => { if (talks()) { openTalk('Let\'s plan next week'); return; } show($('tab-plan')); $('tab-plan').focus(); });
       li.append(go);
       box.replaceChildren(li);
       return;
@@ -212,7 +214,9 @@
 
   /* ---------------------------------------------------------------- clicking a character in the scene */
   // The kit makes every character a button and fires 'kindlemere:character'; the Orchard's three answer here.
+  const talks = () => Boolean(window.KindlemereTalk && window.KindlemereTalk.on());   // the talk at the top stands (/kit/kindlemere-talk.js)
   function openTalk(prefill) {
+    if (talks()) { window.KindlemereTalk.say(prefill || ''); return; }
     show($('tab-plan'));
     const box = $('talk-text');
     if (prefill != null && !box.value) box.value = prefill;

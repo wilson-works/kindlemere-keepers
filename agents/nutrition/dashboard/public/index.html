@@ -6,6 +6,7 @@
   <title>Avo, the Orchard</title>
   <link rel="stylesheet" href="/kit/design/tokens.css">
   <link rel="stylesheet" href="/kit/kit.css">
+  <link rel="stylesheet" href="/kit/chat.css">
   <link rel="stylesheet" href="/room.css">
   <link rel="stylesheet" href="/cookbook.css">
   <link rel="icon" href="/mark.svg">
@@ -33,6 +34,7 @@
 
       <section class="table" aria-labelledby="table-h" data-km-card="Avo's table">
         <h1 class="sr" id="table-h">At Avo's table</h1>
+        <div class="km-keepers-talk" id="talk" hidden></div>
         <div class="places" role="tablist" aria-label="At the table">
           <button type="button" role="tab" id="tab-today" aria-controls="place-today" aria-selected="true">Today</button>
           <button type="button" role="tab" id="tab-week" aria-controls="place-week" aria-selected="false" tabindex="-1">This week</button>
@@ -153,6 +155,8 @@
   </footer>
 
   <script src="/kit/kit.js"></script>
+  <script src="/kit/chat.js"></script>
+  <script src="/kit/kindlemere-talk.js"></script>
   <script src="/app.js"></script>
   <script src="/cookbook.js"></script>
 </body>
