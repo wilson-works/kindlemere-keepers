@@ -180,3 +180,7 @@ svg.tm-awake .tm-night-dogs { display: none !important; }
 .dt-dog.dt-beg .dt-brow-near { transform-box: fill-box; transform-origin: left center; transform: translateY(-1px) rotate(-16deg); }
 .dt-dog.dt-beg .dt-brow-far { transform-box: fill-box; transform-origin: right center; transform: translateY(-1px) rotate(16deg); }
 @media (prefers-reduced-motion: reduce) { .dt-dog * { transition: none !important; } }
+
+/* With the talk at the top of the board (/kit/kindlemere-talk.js), the board takes the height of the scene, as an open panel does. */
+[data-talk="on"] .tm-board { max-height: 92%; }
+@media (max-width: 959px) { [data-talk="on"] .tm-board { max-height: none; } }
