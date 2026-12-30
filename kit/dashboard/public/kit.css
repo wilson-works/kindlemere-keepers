@@ -292,9 +292,9 @@ html.km-full-on, html.km-full-on body { overflow: hidden; }
   --ch-title: var(--km-font-head); --ch-read: var(--km-font-body); --ch-round: var(--km-radius-sm); --ch-round-lg: var(--km-radius);
 }
 :is(.chat, .ch-large) :is(h1, h2, h3, h4, p) { margin: 0; }
-.km-talk { margin: 0 0 var(--km-space-4); }
-.km-page > .km-talk { margin: 0; }
-[data-talk="on"] .km-page > .km-talk { margin: var(--km-space-5) 0 0; }
+.km-keepers-talk { margin: 0 0 var(--km-space-4); }
+.km-page > .km-keepers-talk { margin: 0; }
+[data-talk="on"] .km-page > .km-keepers-talk { margin: var(--km-space-5) 0 0; }
 [data-km-card] .chat { padding: var(--km-space-4); }
 .km-talk-who { display: none; flex-wrap: wrap; gap: var(--km-space-2); margin: 0 0 var(--km-space-3); }
 [data-talk="on"] .km-talk-who { display: flex; }
